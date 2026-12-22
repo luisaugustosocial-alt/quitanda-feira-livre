@@ -36,7 +36,10 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.username is string;
+        && request.resource.data.keys().hasOnly(['uid','username','authEmail','createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.username.size() > 0
+        && request.resource.data.username.size() <= 40;
       allow update, delete: if isAdmin();
     }
 
@@ -46,7 +49,9 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.authEmail is string;
+        && request.resource.data.keys().hasOnly(['uid','authEmail','createdAt'])
+        && request.resource.data.authEmail is string
+        && request.resource.data.authEmail.size() <= 254;
       allow update, delete: if isAdmin();
     }
 
@@ -61,7 +66,9 @@ service cloud.firestore {
         && request.resource.data.code == orderId
         && request.resource.data.status == 'Pedido recebido'
         && request.resource.data.total is number
-        && request.resource.data.items is list;
+        && request.resource.data.total >= 0 && request.resource.data.total <= 100000
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 100;
 
       allow get: if signedIn()
         && (resource.data.userId == request.auth.uid || isAdmin());
